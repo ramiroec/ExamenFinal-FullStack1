@@ -336,3 +336,91 @@ tr:hover {
             border-radius: 20px; 
         }        
 */
+/* ===== DESAFÍO 3: MI DISEÑO PERSONALIZADO ===== */
+
+/* Colores para computadora: violeta */
+:root {
+    --fondo: linear-gradient(135deg, #2e1065 0%, #5b21b6 50%, #2e1065 100%);
+    --tarjeta: #1e1238;
+    --oscuro: #140a29;
+    --principal: #c4b5fd;
+    --boton: linear-gradient(135deg, #7c3aed, #db2777);
+}
+
+/* Colores para celular: azul petróleo */
+@media (max-width: 768px) {
+    :root {
+        --fondo: linear-gradient(135deg, #134e4a 0%, #0f766e 50%, #134e4a 100%);
+        --tarjeta: #123c3a;
+        --oscuro: #0b2a29;
+        --principal: #5eead4;
+        --boton: linear-gradient(135deg, #0f766e, #0e7490);
+    }
+}
+
+body {
+    background: var(--fondo);
+}
+
+h1, .card h2 {
+    color: var(--principal);
+    text-shadow: none;
+}
+
+.card {
+    background-color: var(--tarjeta);
+    border-radius: 20px;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+nav a {
+    color: var(--principal);
+    border-color: var(--principal);
+    background-color: transparent;
+}
+
+nav a:hover, nav a.active {
+    background-color: var(--principal);
+    color: var(--oscuro);
+    box-shadow: none;
+}
+
+input, select, th, .chart-box {
+    background-color: var(--oscuro);
+}
+
+input:focus, select:focus {
+    border-color: var(--principal);
+    box-shadow: none;
+}
+
+th, .badge-score {
+    color: var(--principal);
+}
+
+.badge-score {
+    background-color: var(--oscuro);
+}
+
+button.btn-primary {
+    background: var(--boton);
+    border-radius: 25px;
+}
+
+button.btn-primary:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn-danger {
+    background-color: #dc2626;
+    border-radius: 20px;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+    transform: scale(1.08);
+}

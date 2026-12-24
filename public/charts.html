@@ -3,160 +3,164 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estadísticas y Gráficos - Google Charts</title>
-    <!-- Estilos Responsivos -->
+    <title>Estadísticas y Gráficos - Chart.js</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Carga de la librería oficial de Google Charts -->
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <!-- Carga de la librería Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.js"></script>
 </head>
 <body>
 
     <div class="container">
-        <!-- ENCABEZADO -->
         <header>
             <h1>📊 Gráficos Estadísticos</h1>
-            <p>Visualización interactiva de datos usando Google Charts API</p>
+            <p>Visualización interactiva de datos usando Chart.js</p>
             <nav>
                 <a href="index.html">📋 Lista de Juegos</a>
                 <a href="charts.html" class="active">📊 Gráficos Estadísticos</a>
             </nav>
         </header>
 
-        <!-- SECCIÓN 1: GRÁFICO DE BARRAS POR GÉNERO -->
+        <!-- GRÁFICO 1: BARRAS -->
         <section class="card">
             <h2>📊 Cantidad de Videojuegos por Género</h2>
-            <div id="genre_chart_div" class="chart-box">Cargando gráfico de barras...</div>
+            <div class="chart-box" style="height: 380px;">
+                <canvas id="genre_chart"></canvas>
+            </div>
         </section>
 
-        <!-- SECCIÓN 2: GRÁFICO DE TORTA POR PLATAFORMA -->
+        <!-- GRÁFICO 2: TORTA -->
         <section class="card">
-            <h2>🥧 Distribución de Videojuegos por Plataforma (Desafío 4)</h2>
-            <p style="color: #94a3b8; margin-bottom: 15px;">
-                <em>Completa las opciones indicadas en el código para personalizar el gráfico de torta. Usa las pistas y prueba los cambios.</em>
-            </p>
-            <div id="platform_chart_div" class="chart-box">Cargando gráfico de torta...</div>
+            <h2>🥧 Porcentaje de Juegos por Plataforma</h2>
+            <div class="chart-box" style="height: 380px;">
+                <canvas id="platform_chart"></canvas>
+            </div>
         </section>
 
+        <!-- GRÁFICO 3: ÁREA -->
+        <section class="card">
+            <h2>📈 Puntuación de cada Videojuego</h2>
+            <div class="chart-box" style="height: 380px;">
+                <canvas id="area_chart"></canvas>
+            </div>
+        </section>
     </div>
 
-    <!-- SCRIPT DE GOOGLE CHARTS -->
     <script>
-        // Cargar los paquetes necesarios de Google Charts
-        google.charts.load('current', { 'packages': ['corechart'] });
-        google.charts.setOnLoadCallback(loadChartData);
+        // Opciones generales para todos los gráficos
+        Chart.defaults.color = '#e2e8f0';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+        Chart.defaults.maintainAspectRatio = false;
 
-        /**
-         * Función para consultar la API backend (/videogames) y procesar las estadísticas
-         */
+        // Pedir los videojuegos al backend y dibujar los gráficos
         async function loadChartData() {
             try {
                 const response = await fetch('/videogames');
                 const games = await response.json();
 
-                if (!games || games.length === 0) {
-                    document.getElementById('genre_chart_div').innerText = 'No hay datos suficientes para graficar.';
-                    document.getElementById('platform_chart_div').innerText = 'No hay datos suficientes para graficar.';
+                if (games.length === 0) {
+                    document.querySelectorAll('.chart-box').forEach(caja => {
+                        caja.innerText = 'No hay datos suficientes para graficar.';
+                    });
                     return;
                 }
 
-                // Dibujar gráficos principales
                 drawGenreChart(games);
                 drawPlatformChart(games);
-
+                drawAreaChart(games);
             } catch (error) {
                 console.error('Error al cargar datos para los gráficos:', error);
             }
         }
 
-        /**
-         * 1. GRÁFICO DE BARRAS / COLUMNAS: Cantidad por Género
-         */
+        // Cuenta cuántos juegos hay por cada valor de un campo
+        // Ejemplo: contarPor(games, 'genero') -> { RPG: 2, Acción: 2 }
+        function contarPor(games, campo) {
+            const conteo = {};
+            games.forEach(game => {
+                conteo[game[campo]] = (conteo[game[campo]] || 0) + 1;
+            });
+            return conteo;
+        }
+
+        // 1. GRÁFICO DE BARRAS: cantidad por género
         function drawGenreChart(games) {
-            // Contar cuántos videojuegos hay por cada género
-            const genreCounts = {};
-            games.forEach(game => {
-                genreCounts[game.genero] = (genreCounts[game.genero] || 0) + 1;
+            const conteo = contarPor(games, 'genero');
+
+            new Chart(document.getElementById('genre_chart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(conteo),
+                    datasets: [{
+                        label: 'Cantidad',
+                        data: Object.values(conteo),
+                        backgroundColor: '#38bdf8'
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
             });
-
-            // Formato de tabla requerido por Google Charts
-            const chartData = [['Género', 'Cantidad']];
-            for (const [genero, cantidad] of Object.entries(genreCounts)) {
-                chartData.push([genero, cantidad]);
-            }
-
-            const data = google.visualization.arrayToDataTable(chartData);
-
-            const options = {
-                title: 'Cantidad de Juegos por Género',
-                backgroundColor: 'transparent',
-                legend: { position: 'none' },
-                colors: ['#38bdf8'],
-                chartArea: { width: '80%', height: '70%' },
-                hAxis: {
-                    title: 'Géneros',
-                    textStyle: { color: '#cbd5e1' },
-                    titleTextStyle: { color: '#38bdf8' }
-                },
-                vAxis: {
-                    title: 'Cantidad',
-                    textStyle: { color: '#cbd5e1' },
-                    titleTextStyle: { color: '#38bdf8' },
-                    minValue: 0,
-                    format: '0'
-                },
-                titleTextStyle: { color: '#38bdf8', fontSize: 16 }
-            };
-
-            const chart = new google.visualization.ColumnChart(document.getElementById('genre_chart_div'));
-            chart.draw(data, options);
         }
 
-        /**
-         * 2. GRÁFICO DE TORTA (PIE CHART): Distribución por Plataforma
-         */
+        // 2. GRÁFICO DE TORTA: porcentaje por plataforma
         function drawPlatformChart(games) {
-            // Contar cuántos videojuegos hay por cada plataforma
-            const platformCounts = {};
-            games.forEach(game => {
-                platformCounts[game.plataforma] = (platformCounts[game.plataforma] || 0) + 1;
-            });
+            const conteo = contarPor(games, 'plataforma');
 
-            const chartData = [['Plataforma', 'Cantidad']];
-            for (const [plataforma, cantidad] of Object.entries(platformCounts)) {
-                chartData.push([plataforma, cantidad]);
-            }
-
-            const data = google.visualization.arrayToDataTable(chartData);
-
-            // ====================================================================
-            // DESAFÍO 4: Completar el gráfico de torta
-            // ====================================================================
-            // Pista: prueba cambiar los valores indicados usando las opciones
-            // sugeridas. No es necesario modificar el resto de la función.
-            const options = {
-                // Pista 1: cambia el texto que aparece arriba del gráfico: Porcentaje de Juegos por Plataforma
-                title: 'Sin título aún',
-                backgroundColor: 'transparent',
-                // Pista 2: usa true para mostrar la torta con efecto 3D.
-                is3D: false,
-                chartArea: { width: '90%', height: '80%' },
-                legend: {
-                    // Pista 3: prueba las posiciones 'right', 'bottom' o 'none'.
-                    position: 'right',
-                    textStyle: { color: '#cbd5e1' }
+            new Chart(document.getElementById('platform_chart'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(conteo),
+                    datasets: [{
+                        data: Object.values(conteo),
+                        backgroundColor: ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#a78bfa']
+                    }]
                 },
-                // Pista 4: opcional cambia estos colores por otros colores CSS.
-                colors: ['#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#34d399'],
-                titleTextStyle: { color: '#38bdf8', fontSize: 16 }
-            };
-
-            // Pista 5: Cambiar el tipo de gráfico a PieChart.
-            const chart = new google.visualization.ColumnChart(document.getElementById('platform_chart_div'));
-            chart.draw(data, options);
+                options: {
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                // Mostrar el porcentaje al pasar el mouse
+                                label: (item) => {
+                                    const porcentaje = (item.parsed / games.length * 100).toFixed(1);
+                                    return ` ${item.label}: ${item.parsed} (${porcentaje}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
         }
 
-        // Redibujar gráficos si se cambia el tamaño de la ventana
-        window.addEventListener('resize', loadChartData);
+        // 3. GRÁFICO DE ÁREA: puntuación de cada juego
+        function drawAreaChart(games) {
+            // Acortar los títulos largos para que entren en el gráfico
+            const titulos = games.map(game =>
+                game.titulo.length > 18 ? game.titulo.slice(0, 18) + '...' : game.titulo
+            );
+
+            new Chart(document.getElementById('area_chart'), {
+                type: 'line',
+                data: {
+                    labels: titulos,
+                    datasets: [{
+                        label: 'Puntuación',
+                        data: games.map(game => game.puntuacion),
+                        borderColor: '#f472b6',
+                        backgroundColor: 'rgba(244, 114, 182, 0.3)',
+                        fill: true, // Rellena debajo de la línea: lo convierte en área
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    scales: { y: { min: 0, max: 10 } }
+                }
+            });
+        }
+
+        loadChartData();
     </script>
 </body>
 </html>

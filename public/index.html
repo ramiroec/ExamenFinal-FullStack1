@@ -32,7 +32,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="titulo">Título del Videojuego:</label>
-                        <input type="text" id="titulo" placeholder="Ej: Super Mario Bros" required>
+                        <input type="text" id="titulo" placeholder="Ej: Super Mario Bros" minlength="3" required>                
                     </div>
 
                     <div class="form-group">
@@ -65,7 +65,7 @@
 
                     <div class="form-group">
                         <label for="puntuacion">Puntuación (1 al 10):</label>
-                        <input type="number" id="puntuacion" required placeholder="Ej: 8.5">
+                        <input type="number" id="puntuacion" min="1" max="10" step="0.1" required placeholder="Ej: 8.5">
                     </div>
 
                     <div class="form-group full-width">
@@ -159,7 +159,20 @@
             const genero = document.getElementById('genero').value;
             const plataforma = document.getElementById('plataforma').value;
             const puntuacion = parseFloat(document.getElementById('puntuacion').value);
+            if (titulo.length < 3) {
+                showAlert('El título debe tener al menos 3 caracteres', 'error');
+                return;
+            }
 
+            if (!genero || !plataforma) {
+                showAlert('Debes seleccionar un género y una plataforma', 'error');
+                return;
+            }
+
+            if (isNaN(puntuacion) || puntuacion < 1 || puntuacion > 10) {
+                showAlert('La puntuación debe ser un número entre 1 y 10', 'error');
+                return;
+            }
            
             // Crear objeto con los datos a enviar
             const newGame = { titulo, genero, plataforma, puntuacion };
